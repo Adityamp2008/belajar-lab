@@ -11,8 +11,8 @@ if (!isset($_SESSION['user_id'])) {
 $stmt = mysqli_prepare($conn, "SELECT username FROM users WHERE id = ?");
 mysqli_stmt_bind_param($stmt, "i", $_SESSION['user_id']);
 mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
-$user = mysqli_fetch_assoc($result);
+$result_user = mysqli_stmt_get_result($stmt);
+$user = mysqli_fetch_assoc($result_user);
 mysqli_stmt_close($stmt);
 
 if (!$user) {
@@ -20,25 +20,44 @@ if (!$user) {
     header("Location: login.php");
     exit;
 }
+
+// ambil data siswa
+$query = "SELECT * FROM siswa";
+$result_siswa = mysqli_query($conn, $query);
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Document</title>
 </head>
-<body class="bg-gray-50 min-h-screen flex items-center justify-center">
-    <div class="bg-white p-8 rounded-2xl shadow-lg max-w-lg w-full text-center">
-        <h1 class="text-3xl font-bold text-gray-800 mb-4">
-            Selamat datang, <span class="text-blue-600"><?= htmlspecialchars($user['username']) ?></span>
-        </h1>
-        <p class="text-gray-600 mb-6">Kamu berhasil login.</p>
-        <a href="logout.php" 
-           class="inline-block bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
-            Logout
-        </a>
-    </div>
+<body>
+    <h2 style="text-align: center;">Tabel Data</h2>
+    <a href="tambah.php">Tambah Data</a>
+    <br><br>
+
+    <table border="1" cellpadding="5" cellspacing="0">
+        <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Kelas</th>
+            <th>Aksi</th>
+        </tr>
+        <?php
+        $no = 1;
+        while($row = mysqli_fetch_assoc($result_siswa)): ?>
+        <tr>
+            <td><?= $no++; ?></td>
+            <td><?= $row['nama']; ?></td>
+            <td><?= $row['kelas']; ?></td>
+            <td>
+                <a href="edit.php?id=<?= $row['id']; ?>">Edit</a> | 
+                <a href="hapus.php?id=<?= $row['id']; ?>" onclick="return confirm('Yakin hapus?')">Hapus</a>
+            </td>
+        </tr>
+        <?php endwhile; ?>
+    </table>
 </body>
 </html>
